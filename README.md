@@ -33,7 +33,7 @@ Personal, modular Neovim config (formerly vim.pack — migrated to lazy.nvim in 
 │   │   ├── keymaps.lua         # non-Leader mappings
 │   │   └── autocmds.lua        # general autocommands
 │   └── plugins/                # one file per plugin (lazy specs)
-│       ├── custom/             # plugin-keymaps (Leader groups), tree-root, cmp/lsp extras
+│       ├── custom/             # plugin-keymaps (Leader groups), snacks-picker, cmp/lsp extras
 │       ├── nvim-tree.lua       # tree + startup layout cooperation with wokamark
 │       ├── wokamark.lua        # eager: wokamark (GitHub, dev-mode capable)
 │       ├── trigger-help.lua    # eager: trigger-help docs (content md + height)
@@ -54,7 +54,7 @@ Leader is `<Space>`. Groups:
 | `<leader>w` | window ops: split / quit / resize |
 | `<leader>b` | buffer ops: next / prev / close / delete |
 | `<leader>f` | find: files / buffers / grep |
-| `<leader>e` | explorer: toggle tree / open dir / tree root to initial |
+| `<leader>e` | explorer: toggle tree / pick a directory / toggle hidden files |
 | `<leader>q` | quit: save-all-and-quit (`<leader>qq`) |
 | `<leader>r` | settings toggles: relative line / wrap / hlsearch / colorcolumn / spell / keyword |
 | `<leader>x` | trouble: quickfix / loclist; trigger-help (`<leader>xh`); diagnostics |

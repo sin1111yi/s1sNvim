@@ -10,8 +10,6 @@ return {
 
     local function on_attach(bufnr)
       local api = require('nvim-tree.api')
-      -- Record the tree's initial root (used by <leader>er)
-      require('plugins.custom.tree-root').capture_initial_root()
       local function opts(desc)
         return { desc = 'nvim-tree: ' .. desc, buffer = bufnr, noremap = true, silent = true, nowait = true }
       end

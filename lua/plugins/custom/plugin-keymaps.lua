@@ -1,8 +1,8 @@
 -- plugins/custom/plugin-keymaps.lua — Centralized plugin keybindings
--- Loaded on UIEnter (once), after which-key so wk is available.
+-- Loaded by which-key's config (VeryLazy), so wk is available.
 -- ALL keybindings are declared in this file. Mechanisms live in
 -- plugins/custom/ (lsp: LspAttach applier, cmp: mapping builder,
--- snacks-picker: picker entry points, tree-root: nvim-tree root helper).
+-- snacks-picker: picker entry points).
 
 local wk = require('which-key')
 
@@ -60,8 +60,8 @@ wk.add({
 --------------------------------------------------------------------
 wk.add({
   { '<leader>e', '<cmd>NvimTreeToggle<CR>', desc = 'Toggle file explorer' },
-  { '<leader>ed', require('plugins.custom.tree-root').open_dir, desc = 'Open directory' },
-  { '<leader>er', require('plugins.custom.tree-root').root_to_initial, desc = 'Tree root to initial' },
+  { '<leader>ed', require('plugins.custom.snacks-picker').dirs, desc = 'Open directory' },
+  { '<leader>eh', function() require('nvim-tree.api').filter.dotfiles.toggle() end, desc = 'Toggle hidden files' },
 })
 
 --------------------------------------------------------------------
