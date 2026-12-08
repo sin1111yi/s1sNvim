@@ -43,7 +43,7 @@ require('lazy').setup({
     patterns = { 'github.com/sin1111yi/' },
     fallback = true,
   },
-  install = { colorscheme = { 'catppuccin-mocha' } },
+  install = { missing = true, colorscheme = { 'catppuccin-mocha' } },
   -- Git ops (install/update) timeout in seconds; slow networks / Windows
   -- need more headroom than the 60s default.
   git = { timeout = 300 },

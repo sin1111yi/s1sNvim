@@ -63,9 +63,6 @@ return {
         dotfiles = false, -- show hidden files
       },
       on_attach = on_attach,
-      experimental = {
-        session_restore_nvim = true,
-      },
     })
 
     -- Grey out hidden files (dotfiles)
@@ -106,8 +103,9 @@ return {
         end
       end)
       -- Focus the edit window, not the tree
-      for _, w in ipairs(vim.api.nvim_list_wins()) do
-        if vim.bo[vim.api.nvim_win_get_buf(w)].filetype ~= 'NvimTree' then
+      for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        if vim.api.nvim_win_get_config(w).relative == ''
+          and vim.bo[vim.api.nvim_win_get_buf(w)].filetype ~= 'NvimTree' then
           vim.api.nvim_set_current_win(w)
           break
         end
@@ -141,7 +139,7 @@ return {
     vim.keymap.set('n', 'q', function()
       local buf = vim.api.nvim_get_current_buf()
       if vim.bo[buf].buftype ~= '' then return end
-      vim.cmd('bdelete ' .. buf)
+      require('snacks.bufdelete').delete({ buf = buf })
     end, { desc = 'Close current buffer (window stays)' })
   end,
 }

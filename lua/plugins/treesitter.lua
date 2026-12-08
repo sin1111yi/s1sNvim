@@ -2,14 +2,13 @@
 -- nvim-treesitter was rewritten (2026): highlighting/indent are native
 -- Neovim; this plugin manages parser installs/updates.
 -- Loaded on any buffer-open event; parsers listed in
--- config/treesitter-langs.lua are installed via build / LazyDone hook.
+-- config/treesitter-langs.lua are installed via the LazyDone hook.
 
 return {
   'nvim-treesitter/nvim-treesitter',
   event = { 'BufEnter', 'BufReadPost', 'BufNewFile', 'BufNew' },
-  build = function()
-    require('nvim-treesitter').install(require('config.treesitter-langs'))
-  end,
+  -- Queries and installed parsers must be updated together.
+  build = ':TSUpdate',
   config = function()
     require('nvim-treesitter').setup()
     -- Highlighting is native (vim.treesitter.start). Session-restored

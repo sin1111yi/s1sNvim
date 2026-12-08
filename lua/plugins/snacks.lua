@@ -26,7 +26,15 @@ return {
       health = { enabled = true },       -- health checks
       image = { enabled = false },        -- image preview in terminal
       indent = { enabled = false },       -- indent guides
-      input = { enabled = false },        -- vim.ui.input styling
+      input = {
+        enabled = true,
+        win = {
+          relative = 'editor',
+          row = function(self)
+            return math.floor((self:parent_size().height - 3) / 2)
+          end,
+        },
+      },                                -- centered vim.ui.input prompts
       profiler = { enabled = false },     -- performance profiler
       quickfile = { enabled = false },    -- quick recent files
       rename = { enabled = false },       -- rename tools

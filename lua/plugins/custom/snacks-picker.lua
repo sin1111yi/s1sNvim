@@ -34,16 +34,35 @@ local DIRS_EXCLUDE = {
   '.local',
 }
 
-local function fd_dirs(root, depth, hidden)
-  local cmd = { 'fd', '--type', 'd', '--color', 'never', '--max-depth', tostring(depth) }
-  if hidden then
-    table.insert(cmd, '--hidden')
+local function find_dirs(root, depth, hidden)
+  if vim.fn.executable('fd') == 1 then
+    local cmd = { 'fd', '--type', 'd', '--color', 'never', '--max-depth', tostring(depth) }
+    if hidden then
+      table.insert(cmd, '--hidden')
+    end
+    for _, e in ipairs(DIRS_EXCLUDE) do
+      vim.list_extend(cmd, { '--exclude', e })
+    end
+    vim.list_extend(cmd, { '.', root })
+    local paths = vim.fn.systemlist(cmd)
+    if vim.v.shell_error == 0 then return paths end
   end
-  for _, e in ipairs(DIRS_EXCLUDE) do
-    vim.list_extend(cmd, { '--exclude', e })
+
+  -- Neovim can enumerate directories when fd is missing or fails.
+  -- Do not follow links; apply the same depth/hidden/exclude limits.
+  local excluded = {}
+  for _, name in ipairs(DIRS_EXCLUDE) do excluded[name] = true end
+  local function allowed(path)
+    local name = vim.fs.basename(path)
+    return not excluded[name] and (hidden or name:sub(1, 1) ~= '.')
   end
-  vim.list_extend(cmd, { '.', root })
-  return vim.fn.systemlist(cmd)
+  local paths = {}
+  for path, kind in vim.fs.dir(root, { depth = depth, skip = allowed }) do
+    if kind == 'directory' and allowed(path) then
+      paths[#paths + 1] = vim.fs.joinpath(root, path)
+    end
+  end
+  return paths
 end
 
 -- Directories to jump to. Two passes so one key covers both cases: the cwd
@@ -59,15 +78,16 @@ function M.dirs()
       local seen, items = {}, {}
 
       local function add(path)
-        path = path:gsub('/+$', '')
+        path = vim.fs.normalize(path)
         if path == '' or seen[path] then return end
         seen[path] = true
-        items[#items + 1] = { file = path, text = vim.fn.fnamemodify(path, ':~') }
+        items[#items + 1] = { file = path, text = vim.fs.normalize(vim.fn.fnamemodify(path, ':~')) }
       end
 
       add(home)
+      add(cwd)
       for _, pass in ipairs({ { cwd, 6, true }, { home, 3, false } }) do
-        for _, path in ipairs(fd_dirs(pass[1], pass[2], pass[3])) do
+        for _, path in ipairs(find_dirs(pass[1], pass[2], pass[3])) do
           add(path)
         end
       end
@@ -88,7 +108,9 @@ function M.dirs()
       picker:close()
       if not item then return end
       vim.cmd('cd ' .. vim.fn.fnameescape(item.file))
-      vim.cmd('NvimTreeOpen')
+      local tree = require('nvim-tree.api').tree
+      tree.open({ path = item.file })
+      tree.change_root(item.file)
       vim.cmd('wincmd p')
     end,
   })

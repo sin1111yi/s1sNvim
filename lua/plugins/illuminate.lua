@@ -10,7 +10,7 @@ return {
       delay = 120,          -- ms after cursor stops before highlighting
       under_cursor = false, -- don't highlight the word under the cursor itself
       filetypes_denylist = {
-        'NvimTree', 'help', 'toggleterm', 'TelescopePrompt',
+        'NvimTree', 'help', 'terms', 'terms_title', 'terms_shade', 'terms_manager', 'TelescopePrompt',
         'alpha', 'dashboard', 'lazy', 'mason', 'checkhealth',
       },
     })

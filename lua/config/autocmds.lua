@@ -6,6 +6,25 @@ local augroup = vim.api.nvim_create_augroup
 
 local gen = augroup('General', { clear = true })
 
+-- Session restore or a buffer switch can replace Lazy's popup contents
+-- while leaving its window/backdrop over the editor. Close only that
+-- stale container; keep every editing buffer and split intact.
+local function close_stale_lazy()
+  local lazy_view = package.loaded['lazy.view']
+  local view = lazy_view and lazy_view.view
+  if not view or not view.win or not vim.api.nvim_win_is_valid(view.win) then return end
+  local buf = vim.api.nvim_win_get_buf(view.win)
+  if buf ~= view.buf or vim.bo[buf].filetype ~= 'lazy' then
+    view:close({ wipe = false })
+  end
+end
+
+au({ 'BufWinEnter', 'SessionLoadPost', 'VimEnter' }, {
+  group = gen,
+  callback = function() vim.schedule(close_stale_lazy) end,
+})
+vim.schedule(close_stale_lazy)
+
 -- Return to last edit position when reopening a file
 au('BufReadPost', {
   group = gen, pattern = '*',
@@ -39,7 +58,7 @@ au('TermOpen', {
     vim.opt_local.number = false
     vim.opt_local.relativenumber = false
     vim.opt_local.cursorline = false
-    vim.cmd('startinsert')
+    if not vim.b.terms then vim.cmd('startinsert') end
   end,
 })
 

@@ -122,39 +122,21 @@ wk.add({
   { '<leader>xm', ':WokaMarkManage<CR>', desc = 'Wokamark manage' },
   { '<leader>xz', ':Lazy<CR>', desc = 'Open Lazy (plugin manager)' },
   { '<leader>xu', function()
-      -- Update config: open a terminal showing git pull in real time,
-      -- then notify when done (user restarts nvim manually).
-      local cfg = vim.fn.stdpath('config')
-      -- Terminal class lives on toggleterm.terminal (M.Terminal);
-      -- the top-level toggleterm module does not export it.
-      local Terminal = require('toggleterm.terminal').Terminal
-      local term = Terminal:new({
-        direction = 'horizontal',
-        size = 12,
-        on_exit = function(_, _, code)
-          vim.schedule(function()
-            if code == 0 then
-              vim.notify('Config updated — restart nvim to apply', vim.log.levels.INFO)
-            else
-              vim.notify('Config pull failed (exit ' .. tostring(code) .. ')', vim.log.levels.ERROR)
-            end
-          end)
-        end,
-      })
-      term:toggle()
-      -- plain pull; shell exits so on_exit fires (no echo/sleep noise)
-      term:send('git -C ' .. vim.fn.fnameescape(cfg) .. ' pull --ff-only origin main && exit\r')
+      require('plugins.custom.config-update').run()
     end, desc = 'Update config (git pull + notify)' },
 })
 
 --------------------------------------------------------------------
--- Terminal group: <leader>t (toggleterm)
+-- Terminal group: <leader>t (Terms)
 --------------------------------------------------------------------
 wk.add({
   { '<leader>t', group = 'terminal' },
-  { '<leader>tt', '<cmd>ToggleTerm<CR>', desc = 'Toggle terminal' },
-  { '<leader>tv', '<cmd>ToggleTerm direction=vertical<CR>', desc = 'Vertical terminal' },
-  { '<leader>tf', '<cmd>ToggleTerm direction=float<CR>', desc = 'Float terminal' },
+  { '<leader>tt', '<cmd>Terms toggle<CR>', desc = 'Show / hide terminal' },
+  { '<leader>ta', '<cmd>Terms new<CR>', desc = 'New terminal' },
+  { '<leader>tn', '<cmd>Terms next<CR>', desc = 'Next terminal' },
+  { '<leader>tp', '<cmd>Terms prev<CR>', desc = 'Previous terminal' },
+  { '<leader>tl', '<cmd>Terms pick<CR>', desc = 'Terminal picker' },
+  { '<leader>tm', '<cmd>Terms manage<CR>', desc = 'Terminal manager' },
 })
 
 --------------------------------------------------------------------
@@ -215,7 +197,7 @@ local cmp_map = {
     return cmp.mapping(function(fallback)
       if cmp.visible() then
         cmp.select_next_item()
-      elseif pcall(require('luasnip').expand_or_jumpable) then
+      elseif require('luasnip').expand_or_jumpable() then
         require('luasnip').expand_or_jump()
       else
         fallback()
@@ -226,7 +208,7 @@ local cmp_map = {
     return cmp.mapping(function(fallback)
       if cmp.visible() then
         cmp.select_prev_item()
-      elseif pcall(require('luasnip').jumpable, -1) then
+      elseif require('luasnip').jumpable(-1) then
         require('luasnip').jump(-1)
       else
         fallback()

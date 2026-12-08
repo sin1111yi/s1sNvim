@@ -24,10 +24,19 @@ return {
     -- HEAD vs @{upstream} asynchronously. Result stored in b:gitsigns_ahead_behind.
     local function update_ahead_behind(bufnr)
       if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then return end
-      vim.system({ 'git', 'rev-list', '--left-right', '--count', 'HEAD...@{upstream}' }, { text = true }, function(obj)
+      local status = vim.b[bufnr].gitsigns_status_dict
+      local root = status and status.root
+      if not root then
+        vim.b[bufnr].gitsigns_ahead_behind = nil
+        return
+      end
+      vim.system({ 'git', 'rev-list', '--left-right', '--count', 'HEAD...@{upstream}' }, { text = true, cwd = root }, function(obj)
         -- on_exit runs in fast event context: defer API access to the main loop
         vim.schedule(function()
           if not vim.api.nvim_buf_is_valid(bufnr) then return end
+          local current = vim.b[bufnr].gitsigns_status_dict
+          -- Ignore a result for a repository/branch the buffer has left.
+          if not current or current.root ~= root or current.head ~= status.head then return end
           if obj.code == 0 then
             local ahead, behind = (obj.stdout or ''):match('(%d+)%s+(%d+)')
             vim.b[bufnr].gitsigns_ahead_behind =

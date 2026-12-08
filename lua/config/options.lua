@@ -56,12 +56,25 @@ vim.g.loaded_netrwPlugin = 1
 vim.api.nvim_create_autocmd('VimEnter', {
   once = true,
   callback = function()
+    -- Lazy may show its installer before VimEnter. A workspace session
+    -- must restore into an editing window, never into that popup.
+    if vim.api.nvim_win_get_config(0).relative ~= '' then
+      for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        if vim.api.nvim_win_get_config(win).relative == ''
+          and vim.bo[vim.api.nvim_win_get_buf(win)].filetype ~= 'NvimTree' then
+          vim.api.nvim_set_current_win(win)
+          break
+        end
+      end
+    end
     vim.g.startup_argc = vim.fn.argc() > 0
     local dir = vim.fn.argv(0)
     if dir and dir ~= '' and vim.fn.isdirectory(dir) == 1 then
+      -- Resolve against the original cwd before changing directories.
+      dir = vim.fn.fnamemodify(vim.fn.expand(dir), ':p')
       vim.cmd('cd ' .. vim.fn.fnameescape(dir))
       vim.g.opened_with_dir = true
-      vim.g.startup_dir = vim.fn.fnamemodify(vim.fn.expand(dir), ':p')
+      vim.g.startup_dir = dir
     end
   end,
 })
