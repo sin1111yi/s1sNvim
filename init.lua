@@ -5,7 +5,7 @@
 --      nvim 0.12 auto-packadds netrw for directory starts. options.lua
 --      has no plugin dependencies, safe to run first.
 --   2. lazy bootstrap (specs parsed, eager plugins load)
---   3. keymaps / autocmds (no plugin dependencies)
+--   3. general autocommands; keymaps load through which-key on VeryLazy.
 
 vim.loader.enable()
 
@@ -14,9 +14,6 @@ require('config.options')
 
 -- Lazy plugin manager bootstrap (installs lazy.nvim on first run)
 require('config.lazy')
-
--- Key mappings (non-Leader)
-require('config.keymaps')
 
 -- Built-in general autocmds (edit behaviour, auto-save, etc.)
 require('config.autocmds')

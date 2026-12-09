@@ -17,11 +17,15 @@ return {
     -- below starts TS. Normal buffers are untouched (ft already set).
     vim.schedule(function()
       for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        if vim.api.nvim_buf_is_loaded(buf)
+        if
+          vim.api.nvim_buf_is_loaded(buf)
           and vim.bo[buf].buftype == ''
           and vim.bo[buf].filetype == ''
-          and vim.api.nvim_buf_get_name(buf) ~= '' then
-          pcall(vim.api.nvim_buf_call, buf, function() vim.cmd('filetype detect') end)
+          and vim.api.nvim_buf_get_name(buf) ~= ''
+        then
+          pcall(vim.api.nvim_buf_call, buf, function()
+            vim.cmd('filetype detect')
+          end)
         end
       end
     end)
@@ -30,9 +34,7 @@ return {
       callback = function(args)
         vim.schedule(function()
           local buf = args.buf
-          if vim.api.nvim_buf_is_valid(buf)
-            and vim.bo[buf].buftype == ''
-            and vim.bo[buf].filetype ~= '' then
+          if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buftype == '' and vim.bo[buf].filetype ~= '' then
             pcall(vim.treesitter.start, buf)
           end
         end)

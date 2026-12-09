@@ -14,9 +14,7 @@ return {
         show_close_icon = false,
         show_buffer_icons = true,
         get_element_icon = function(opts)
-          return require('nvim-web-devicons').get_icon(
-            opts.path, nil, { default = false }
-          )
+          return require('nvim-web-devicons').get_icon(opts.path, nil, { default = false })
         end,
         separator_style = 'thin',
         offsets = {
@@ -29,9 +27,13 @@ return {
               -- Git branch + status icon (✓ clean / ● dirty), falls back to
               -- the current directory name outside a git repo.
               local git = require('plugins.custom.git-head').get()
-              if git then return git end
+              if git then
+                return git
+              end
               local ok, cwd = pcall(vim.fn.getcwd)
-              if not ok or cwd == nil or cwd == '' then return 'Explorer' end
+              if not ok or cwd == nil or cwd == '' then
+                return 'Explorer'
+              end
               local name = vim.fn.fnamemodify(cwd, ':t')
               return name ~= '' and name or 'Explorer'
             end,

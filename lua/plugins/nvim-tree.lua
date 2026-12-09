@@ -8,47 +8,6 @@ return {
     vim.g.loaded_netrw = 1
     vim.g.loaded_netrwPlugin = 1
 
-    local function on_attach(bufnr)
-      local api = require('nvim-tree.api')
-      local function opts(desc)
-        return { desc = 'nvim-tree: ' .. desc, buffer = bufnr, noremap = true, silent = true, nowait = true }
-      end
-
-      -- Navigation
-      vim.keymap.set('n', 'j', '<Down>', opts('Down'))
-      vim.keymap.set('n', 'k', '<Up>', opts('Up'))
-      vim.keymap.set('n', 'h', api.node.navigate.parent_close, opts('Collapse directory'))
-      -- l: expand directories, open files; ignore the path/.. node (the
-      -- default would change the tree root there)
-      vim.keymap.set('n', 'l', function()
-        local node = api.tree.get_node_under_cursor()
-        if not node or node.name == '..' then return end
-        if node.type == 'directory' then
-          pcall(function() node:expand_or_collapse(false) end)
-        else
-          api.node.open.edit(node)
-        end
-      end, opts('Expand / open'))
-      vim.keymap.set('n', '<CR>', api.node.open.edit, opts('Open'))
-
-      -- Fold / unfold
-      vim.keymap.set('n', '>', api.node.navigate.parent_close, opts('Collapse directory'))
-      vim.keymap.set('n', '<', api.node.open.edit, opts('Expand directory'))
-
-      -- File operations
-      vim.keymap.set('n', 'a', api.fs.create, opts('Create'))
-      vim.keymap.set('n', 'd', api.fs.remove, opts('Delete'))
-      vim.keymap.set('n', 'r', api.fs.rename, opts('Rename'))
-      vim.keymap.set('n', 'R', api.tree.reload, opts('Refresh'))
-      vim.keymap.set('n', 'x', api.fs.cut, opts('Cut'))
-      vim.keymap.set('n', 'y', api.fs.copy.filename, opts('Copy name'))
-
-      -- Tree root / close / help
-      vim.keymap.set('n', '<C-]>', api.tree.change_root_to_node, opts('CD'))
-      vim.keymap.set('n', 'q', api.tree.close, opts('Close'))
-      vim.keymap.set('n', 'g?', api.tree.toggle_help, opts('Help'))
-    end
-
     require('nvim-tree').setup({
       view = { width = 30 },
       -- Don't hijack the startup buffer: the tree opens in its own left
@@ -62,7 +21,7 @@ return {
       filters = {
         dotfiles = false, -- show hidden files
       },
-      on_attach = on_attach,
+      on_attach = require('plugins.custom.keymaps.nvim_tree').on_attach,
     })
 
     -- Grey out hidden files (dotfiles)
@@ -90,7 +49,9 @@ return {
       -- Synchronous: a scheduled change_root could fire while the user is
       -- switching windows and visibly yank the tree elsewhere.
       if vim.g.startup_dir then
-        pcall(vim.cmd, 'cd ' .. vim.fn.fnameescape(vim.g.startup_dir))
+        pcall(function()
+          vim.cmd('cd ' .. vim.fn.fnameescape(vim.g.startup_dir))
+        end)
         local ok, api = pcall(require, 'nvim-tree.api')
         if ok then
           pcall(api.tree.change_root, vim.g.startup_dir)
@@ -99,13 +60,17 @@ return {
       -- Re-render a session-restored tree that may be empty
       vim.schedule(function()
         if vim.fn.exists(':NvimTreeRefresh') == 2 then
-          pcall(vim.cmd, 'NvimTreeRefresh')
+          pcall(function()
+            vim.cmd('NvimTreeRefresh')
+          end)
         end
       end)
       -- Focus the edit window, not the tree
       for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-        if vim.api.nvim_win_get_config(w).relative == ''
-          and vim.bo[vim.api.nvim_win_get_buf(w)].filetype ~= 'NvimTree' then
+        if
+          vim.api.nvim_win_get_config(w).relative == ''
+          and vim.bo[vim.api.nvim_win_get_buf(w)].filetype ~= 'NvimTree'
+        then
           vim.api.nvim_set_current_win(w)
           break
         end
@@ -133,13 +98,5 @@ return {
         end
       end
     end
-
-    -- q in edit windows closes the BUFFER (window stays, shows next
-    -- buffer / No Name). Tree q closes the tree; help/terminal keep q.
-    vim.keymap.set('n', 'q', function()
-      local buf = vim.api.nvim_get_current_buf()
-      if vim.bo[buf].buftype ~= '' then return end
-      require('snacks.bufdelete').delete({ buf = buf })
-    end, { desc = 'Close current buffer (window stays)' })
   end,
 }

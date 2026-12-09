@@ -8,8 +8,8 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
 -- Line numbers
-opt.number = true          -- absolute for current line
-opt.relativenumber = true  -- relative elsewhere
+opt.number = true -- absolute for current line
+opt.relativenumber = true -- relative elsewhere
 
 -- Indentation
 opt.tabstop = 4
@@ -60,8 +60,10 @@ vim.api.nvim_create_autocmd('VimEnter', {
     -- must restore into an editing window, never into that popup.
     if vim.api.nvim_win_get_config(0).relative ~= '' then
       for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-        if vim.api.nvim_win_get_config(win).relative == ''
-          and vim.bo[vim.api.nvim_win_get_buf(win)].filetype ~= 'NvimTree' then
+        if
+          vim.api.nvim_win_get_config(win).relative == ''
+          and vim.bo[vim.api.nvim_win_get_buf(win)].filetype ~= 'NvimTree'
+        then
           vim.api.nvim_set_current_win(win)
           break
         end
@@ -69,7 +71,7 @@ vim.api.nvim_create_autocmd('VimEnter', {
     end
     vim.g.startup_argc = vim.fn.argc() > 0
     local dir = vim.fn.argv(0)
-    if dir and dir ~= '' and vim.fn.isdirectory(dir) == 1 then
+    if type(dir) == 'string' and dir ~= '' and vim.fn.isdirectory(dir) == 1 then
       -- Resolve against the original cwd before changing directories.
       dir = vim.fn.fnamemodify(vim.fn.expand(dir), ':p')
       vim.cmd('cd ' .. vim.fn.fnameescape(dir))

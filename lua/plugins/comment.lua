@@ -6,15 +6,6 @@ return {
   'numToStr/Comment.nvim',
   event = { 'BufReadPost', 'BufNewFile' },
   config = function()
-    require('Comment').setup({
-      toggler = {
-        line = 'g//',
-        block = 'gb/',
-      },
-      opleader = {
-        line = 'g/',
-        block = 'gb/',
-      },
-    })
+    require('Comment').setup(vim.deepcopy(require('plugins.custom.keymaps.comment').opts))
   end,
 }

@@ -9,14 +9,21 @@ local function lazy_installed()
 end
 if not lazy_installed() then
   local ret = vim.fn.system({
-    'git', 'clone', '--filter=blob:none',
-    'https://github.com/folke/lazy.nvim.git', '--branch=stable', lazypath,
+    'git',
+    'clone',
+    '--filter=blob:none',
+    'https://github.com/folke/lazy.nvim.git',
+    '--branch=stable',
+    lazypath,
   })
   -- Retry with a plain clone (older git / no partial-clone support)
   if vim.v.shell_error ~= 0 or not lazy_installed() then
     ret = vim.fn.system({
-      'git', 'clone',
-      'https://github.com/folke/lazy.nvim.git', '--branch=stable', lazypath,
+      'git',
+      'clone',
+      'https://github.com/folke/lazy.nvim.git',
+      '--branch=stable',
+      lazypath,
     })
   end
   if vim.v.shell_error ~= 0 or not lazy_installed() then

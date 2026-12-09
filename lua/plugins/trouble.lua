@@ -1,7 +1,7 @@
 -- plugins/trouble.lua — Diagnostics / quickfix / location list (trouble.nvim, lazy spec)
--- VeryLazy (equivalent to old UIEnter); <leader>xx/xq/xL closures
+-- VeryLazy (equivalent to old UIEnter); <leader>cd/cq/cL closures
 -- require('trouble') so the plugin must be loaded by then.
--- Keymaps in plugins/custom/plugin-keymaps.lua.
+-- Leader mappings in plugins/custom/keymaps/trouble.lua.
 
 return {
   'folke/trouble.nvim',

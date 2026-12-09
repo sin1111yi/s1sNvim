@@ -1,7 +1,5 @@
 -- plugins/which-key.lua — Key binding management (v3 API, lazy spec)
--- VeryLazy (equivalent to old UIEnter). All mappings are registered in
--- plugins/custom/plugin-keymaps.lua — loaded here so setup → add order
--- is preserved (single registration point, ADR D-001).
+-- VeryLazy: configure which-key, then load editor and plugin mapping modules.
 
 return {
   'folke/which-key.nvim',
@@ -29,6 +27,6 @@ return {
     })
 
     -- All keybindings registered centrally (must run after wk.setup)
-    require('plugins.custom.plugin-keymaps')
+    require('plugins.custom.keymaps').setup()
   end,
 }

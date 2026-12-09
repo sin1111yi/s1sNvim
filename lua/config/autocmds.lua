@@ -12,7 +12,9 @@ local gen = augroup('General', { clear = true })
 local function close_stale_lazy()
   local lazy_view = package.loaded['lazy.view']
   local view = lazy_view and lazy_view.view
-  if not view or not view.win or not vim.api.nvim_win_is_valid(view.win) then return end
+  if not view or not view.win or not vim.api.nvim_win_is_valid(view.win) then
+    return
+  end
   local buf = vim.api.nvim_win_get_buf(view.win)
   if buf ~= view.buf or vim.bo[buf].filetype ~= 'lazy' then
     view:close({ wipe = false })
@@ -21,13 +23,16 @@ end
 
 au({ 'BufWinEnter', 'SessionLoadPost', 'VimEnter' }, {
   group = gen,
-  callback = function() vim.schedule(close_stale_lazy) end,
+  callback = function()
+    vim.schedule(close_stale_lazy)
+  end,
 })
 vim.schedule(close_stale_lazy)
 
 -- Return to last edit position when reopening a file
 au('BufReadPost', {
-  group = gen, pattern = '*',
+  group = gen,
+  pattern = '*',
   callback = function(args)
     local mark = vim.api.nvim_buf_get_mark(args.buf, '"')
     local lc = mark[1]
@@ -39,7 +44,8 @@ au('BufReadPost', {
 
 -- Highlight yanked text briefly
 au('TextYankPost', {
-  group = gen, pattern = '*',
+  group = gen,
+  pattern = '*',
   callback = function()
     vim.highlight.on_yank({ higroup = 'IncSearch', timeout = 200 })
   end,
@@ -47,18 +53,22 @@ au('TextYankPost', {
 
 -- Auto-resize splits on window resize
 au('VimResized', {
-  group = gen, pattern = '*',
+  group = gen,
+  pattern = '*',
   command = 'tabdo wincmd =',
 })
 
 -- Disable line numbers and cursorline in terminal buffers
 au('TermOpen', {
-  group = gen, pattern = '*',
+  group = gen,
+  pattern = '*',
   callback = function()
     vim.opt_local.number = false
     vim.opt_local.relativenumber = false
     vim.opt_local.cursorline = false
-    if not vim.b.terms then vim.cmd('startinsert') end
+    if not vim.b.terms then
+      vim.cmd('startinsert')
+    end
   end,
 })
 
@@ -73,7 +83,8 @@ au('FileType', {
 
 -- Format on save (opt-in per buffer: vim.b.autoformat = true)
 au('BufWritePre', {
-  group = gen, pattern = '*',
+  group = gen,
+  pattern = '*',
   callback = function(args)
     if vim.b[args.buf] and vim.b[args.buf].autoformat then
       vim.lsp.buf.format({ bufnr = args.buf })

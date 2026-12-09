@@ -1,5 +1,5 @@
 -- plugins/custom/snacks-picker.lua — snacks picker entry points
--- Thin wrappers so plugin-keymaps.lua only declares the mappings.
+-- Thin wrappers used by the Snacks mapping module.
 
 local M = {}
 
@@ -45,13 +45,17 @@ local function find_dirs(root, depth, hidden)
     end
     vim.list_extend(cmd, { '.', root })
     local paths = vim.fn.systemlist(cmd)
-    if vim.v.shell_error == 0 then return paths end
+    if vim.v.shell_error == 0 then
+      return paths
+    end
   end
 
   -- Neovim can enumerate directories when fd is missing or fails.
   -- Do not follow links; apply the same depth/hidden/exclude limits.
   local excluded = {}
-  for _, name in ipairs(DIRS_EXCLUDE) do excluded[name] = true end
+  for _, name in ipairs(DIRS_EXCLUDE) do
+    excluded[name] = true
+  end
   local function allowed(path)
     local name = vim.fs.basename(path)
     return not excluded[name] and (hidden or name:sub(1, 1) ~= '.')
@@ -79,7 +83,9 @@ function M.dirs()
 
       local function add(path)
         path = vim.fs.normalize(path)
-        if path == '' or seen[path] then return end
+        if path == '' or seen[path] then
+          return
+        end
         seen[path] = true
         items[#items + 1] = { file = path, text = vim.fs.normalize(vim.fn.fnamemodify(path, ':~')) }
       end
@@ -95,7 +101,9 @@ function M.dirs()
       table.sort(items, function(a, b)
         local da = select(2, a.text:gsub('/', ''))
         local db = select(2, b.text:gsub('/', ''))
-        if da ~= db then return da < db end
+        if da ~= db then
+          return da < db
+        end
         return a.text < b.text
       end)
 
@@ -106,7 +114,9 @@ function M.dirs()
     end,
     confirm = function(picker, item)
       picker:close()
-      if not item then return end
+      if not item then
+        return
+      end
       vim.cmd('cd ' .. vim.fn.fnameescape(item.file))
       local tree = require('nvim-tree.api').tree
       tree.open({ path = item.file })

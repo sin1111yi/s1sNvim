@@ -26,15 +26,15 @@ Personal, modular Neovim config (formerly vim.pack — migrated to lazy.nvim in 
 
 ```
 ~/.config/nvim/
-├── init.lua                    # load order: options → lazy → keymaps → autocmds
+├── init.lua                    # options → lazy → autocmds; mappings on VeryLazy
 ├── lua/
 │   ├── config/
 │   │   ├── options.lua         # editor options + startup globals (leaders, netrw)
 │   │   ├── lazy.lua            # lazy bootstrap + setup (dev mode for sin1111yi/*)
-│   │   ├── keymaps.lua         # non-Leader mappings
+│   │   ├── keymaps.lua         # editor mappings, including window/settings groups
 │   │   └── autocmds.lua        # general autocommands
 │   └── plugins/                # one file per plugin (lazy specs)
-│       ├── custom/             # plugin-keymaps (Leader groups), snacks-picker, cmp/lsp extras
+│       ├── custom/keymaps/     # per-plugin keymap modules
 │       ├── nvim-tree.lua       # tree + startup layout cooperation with wokamark
 │       ├── wokamark.lua        # eager: wokamark (GitHub, dev-mode capable)
 │       ├── trigger-help.lua    # eager: trigger-help docs (content md + height)
@@ -60,6 +60,7 @@ Leader is `<Space>`. Groups:
 | `<leader>r` | settings toggles: relative line / wrap / hlsearch / colorcolumn / spell / keyword |
 | `<leader>x` | trouble: quickfix / loclist; trigger-help (`<leader>xh`); diagnostics |
 | `<leader>u` | undo tree |
+| `<leader>gd` | review all working tree changes against `HEAD` (Diffview) |
 | `<leader>t` | project terminals (terms.nvim) |
 | surround | `(` + 5-piece surround set; `g` prefix reserved (never which-key) |
 | `<leader>bn` / `<leader>bp` | next / previous buffer |
@@ -68,12 +69,17 @@ Leader is `<Space>`. Groups:
 | Tab / S-Tab | next / previous buffer |
 | `q` (edit window) | close current BUFFER (window stays, shows next / No Name) |
 
-Non-Leader mappings live in `lua/config/keymaps.lua`; Leader groups in `lua/plugins/custom/plugin-keymaps.lua`.
+Editor mappings live in `lua/config/keymaps.lua`. Plugin mappings live in `lua/plugins/custom/keymaps/`, one module per plugin. The directory's `init.lua` loads all global mappings after which-key starts; each module exposes `setup(wk)` and/or plugin mapping `opts`. Buffer-local tree and LSP mappings use the same `wk.add()` API in their attach callbacks. Unconfigured upstream defaults remain active.
+
+Lua formatting follows `.stylua.toml`: two spaces, single quotes where possible, and a 120-column limit. `.editorconfig` applies matching Lua indentation. Use `stylua --check init.lua lua` to check formatting and `stylua init.lua lua` to apply it. LuaLS includes installed plugin API definitions when analyzing this configuration.
+
+`<leader>gd` opens Diffview's repository-wide comparison against `HEAD`, including staged, unstaged, and untracked files. Use `:DiffviewClose` to leave the review tab. Gitsigns continues to show inline changes in the current buffer.
 
 ## Project terminals / 项目终端
 
 `terms.nvim` is installed from `sin1111yi/terms.nvim` through lazy.nvim;
-configure it in `lua/plugins/terms.lua`. Windows chooses pwsh, PowerShell,
+configure its shell and window in `lua/plugins/terms.lua`, and its keys in
+`lua/plugins/custom/keymaps/terms.lua`. Windows chooses pwsh, PowerShell,
 then cmd; Linux/macOS uses an executable `$SHELL` or `/bin/sh`. Override
 with a `shell` executable path or argument list.
 
@@ -89,8 +95,9 @@ with a `shell` executable path or argument list.
 | `<leader>tl` | Snacks terminal picker / 选择与输出预览 |
 | `<leader>tm` | Normal-mode manager / 类似 Wokamark 的终端管理器 |
 | `tn` / `tp`（terminal Normal mode only / 仅终端普通模式） | Next / previous terminal / 下一个、上一个 |
-| `Esc` | Hide terminal, keep processes / 隐藏终端，保留进程 |
-| `Ctrl-Q` | Terminal Normal mode / 一键进入普通模式后使用 Leader |
+| `Ctrl-H` (both modes) / `q` (Normal mode) | Hide terminal, keep processes / 隐藏终端，保留进程 |
+| `jk` (Terminal mode) | Terminal Normal mode / 进入普通模式后使用 Leader |
+| `Ctrl-U` / `Ctrl-D` (Normal mode) | Scroll terminal output / 滚动终端输出 |
 
 NUI Popup manages one centered terminal, its separate title, optional backdrop,
 and the manager. Only the selected shell is displayed. The panel defaults to
@@ -171,7 +178,7 @@ New dependencies (`noice.nvim`, `nui.nvim`, `cmp_luasnip`, and `cmp-cmdline`) ar
 ## Plugins / 插件清单
 
 lazy.nvim spec per plugin under `lua/plugins/`:
-which-key · bufferline · snacks · noice (+ nui) · trouble · terms.nvim · flash · nvim-tree · lualine · catppuccin · treesitter · mason · lspconfig (nvim-lspconfig) · cmp (+ LuaSnip, cmp_luasnip, cmp-buffer/path/cmdline/nvim-lsp) · conform · gitsigns · comment · dressing · devicons · illuminate · mini.icons · mini.pairs · mini.surround · wokamark.nvim · trigger-help.nvim · + lazy itself
+which-key · bufferline · snacks · noice (+ nui) · trouble · terms.nvim · Diffview (+ plenary) · flash · nvim-tree · lualine · catppuccin · treesitter · mason · lspconfig (nvim-lspconfig) · cmp (+ LuaSnip, cmp_luasnip, cmp-buffer/path/cmdline/nvim-lsp) · conform · gitsigns · comment · dressing · devicons · illuminate · mini.icons · mini.pairs · mini.surround · wokamark.nvim · trigger-help.nvim · + lazy itself
 
 ## Related / 相关仓库
 

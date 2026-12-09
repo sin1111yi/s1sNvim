@@ -1,9 +1,7 @@
 -- plugins/cmp.lua — Autocompletion (lazy spec list: nvim-cmp + LuaSnip +
 -- cmp-buffer + cmp-path + cmp-cmdline + cmp-nvim-lsp + cmp_luasnip)
 -- nvim-cmp loads on InsertEnter/CmdlineEnter; its sources load as
--- its deps. which-key is a dep too: cmp's config requires
--- plugin-keymaps.cmp_map, and plugin-keymaps runs inside which-key's
--- config, so which-key must be loaded first (race eliminated, ADR D-003).
+-- its deps. Mapping configuration is read without loading which-key.
 
 return {
   {
@@ -15,17 +13,21 @@ return {
       'hrsh7th/cmp-buffer',
       'hrsh7th/cmp-path',
       'hrsh7th/cmp-cmdline',
-      'folke/which-key.nvim',
     },
     config = function()
       local cmp = require('cmp')
-      cmp.setup({
+      -- cmp.setup is a callable table; use its explicit table API for LuaLS.
+      local setup = cmp.setup --[[@as cmp.SetupProperty]]
+      local keymaps = require('plugins.custom.keymaps.cmp')
+      setup.global({
         snippet = {
           expand = function(args)
-            pcall(function() require('luasnip').lsp_expand(args.body) end)
+            pcall(function()
+              require('luasnip').lsp_expand(args.body)
+            end)
           end,
         },
-        mapping = require('plugins.custom.cmp').build(require('plugins.custom.plugin-keymaps').cmp_map, cmp),
+        mapping = keymaps.insert(cmp),
         sources = cmp.config.sources({
           { name = 'nvim_lsp' },
           { name = 'luasnip' },
@@ -35,10 +37,12 @@ return {
         }),
       })
       cmp.register_source('native_cmdline', require('plugins.custom.cmdline-source').new())
-      cmp.setup.cmdline(':', {
-        mapping = cmp.mapping.preset.cmdline(),
+      setup.cmdline(':', {
+        mapping = keymaps.cmdline(cmp),
         sources = { { name = 'native_cmdline' } },
-        matching = { disallow_symbol_nonprefix_matching = false },
+        matching = vim.tbl_extend('force', cmp.get_config().matching, {
+          disallow_symbol_nonprefix_matching = false,
+        }),
       })
     end,
   },

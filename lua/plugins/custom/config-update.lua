@@ -11,7 +11,13 @@ function M.run()
   vim.cmd('botright 12new')
   vim.bo.bufhidden = 'hide'
   local job = vim.fn.jobstart({
-    'git', '-C', vim.fn.stdpath('config'), 'pull', '--ff-only', 'origin', 'main',
+    'git',
+    '-C',
+    vim.fn.stdpath('config'),
+    'pull',
+    '--ff-only',
+    'origin',
+    'main',
   }, {
     term = true,
     on_exit = function(_, code)

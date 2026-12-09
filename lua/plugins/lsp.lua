@@ -27,12 +27,11 @@ return {
     -- :lsp is present. Use `:checkhealth vim.lsp` for status instead.
     require('lspconfig')
 
-    -- LSP keymaps are registered centrally in plugins/custom/plugin-keymaps.lua
-    -- (applied via plugins/custom/lsp.lua on LspAttach).
+    -- LSP keymaps are registered centrally after which-key setup.
+    -- (applied via plugins/custom/keymaps/lsp.lua on LspAttach).
 
     -- nvim-cmp capabilities (shared by all servers, set as global default)
-    local capabilities = vim.lsp.protocol.make_client_capabilities()
-    capabilities = require('cmp_nvim_lsp').default_capabilities()
+    local capabilities = require('cmp_nvim_lsp').default_capabilities()
     vim.lsp.config('*', { capabilities = capabilities })
 
     -- ── Server configs ────────────────────────────────────────────
@@ -48,8 +47,11 @@ return {
           check = { command = 'clippy' },
           procMacro = { enable = true },
           inlayHints = {
-            enable = true, typeHints = true, parameterHints = true,
-            chainingHints = true, closingBraceHints = true,
+            enable = true,
+            typeHints = true,
+            parameterHints = true,
+            chainingHints = true,
+            closingBraceHints = true,
           },
         },
       },
@@ -58,12 +60,16 @@ return {
 
     -- Lua Language Server
     vim.lsp.config('lua_ls', {
+      on_init = require('plugins.custom.lua-ls').on_init,
       settings = {
         Lua = {
-          runtime = { version = 'LuaJIT' },
+          runtime = {
+            version = 'LuaJIT',
+            path = { '?.lua', '?/init.lua', 'lua/?.lua', 'lua/?/init.lua' },
+          },
           diagnostics = { globals = { 'vim' } },
           workspace = {
-            library = vim.api.nvim_get_runtime_file('', true),
+            library = { vim.env.VIMRUNTIME .. '/lua' },
             checkThirdParty = false,
           },
           telemetry = { enable = false },
@@ -75,7 +81,9 @@ return {
     -- clangd (C/C++)
     vim.lsp.config('clangd', {
       cmd = {
-        'clangd', '--background-index', '--clang-tidy',
+        'clangd',
+        '--background-index',
+        '--clang-tidy',
         '--header-insertion=iwyu',
       },
     })

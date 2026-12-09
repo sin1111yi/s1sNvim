@@ -5,9 +5,23 @@
 -- Install is idempotent — already-installed parsers are skipped quickly.
 
 return {
-  'lua', 'vim', 'vimdoc', -- this config itself
-  'rust', 'c', 'cpp', 'python', 'go', -- dev languages
-  'bash', 'json', 'toml', 'yaml', 'markdown', -- config/data
-  'html', 'css', 'javascript', 'typescript', -- web
-  'make', 'cmake', -- build tooling
+  'lua',
+  'vim',
+  'vimdoc', -- this config itself
+  'rust',
+  'c',
+  'cpp',
+  'python',
+  'go', -- dev languages
+  'bash',
+  'json',
+  'toml',
+  'yaml',
+  'markdown', -- config/data
+  'html',
+  'css',
+  'javascript',
+  'typescript', -- web
+  'make',
+  'cmake', -- build tooling
 }

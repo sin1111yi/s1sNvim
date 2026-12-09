@@ -16,7 +16,7 @@ return {
         cmd = help_dir .. '/cmd.md',
         terms = help_dir .. '/terms.md',
       },
-      height = 40,         -- 面板高度（窗口高度百分比）
+      height = 40, -- 面板高度（窗口高度百分比）
       position = 'bottom', -- 'bottom' | 'top'
     })
   end,

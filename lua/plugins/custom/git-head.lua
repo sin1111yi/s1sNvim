@@ -26,7 +26,9 @@ end
 -- Returns "✓ main" (clean) / "● main" (dirty) with optional ⇡/⇣ counts,
 -- or nil when not inside a git repo.
 function M.get()
-  if not cache then return nil end
+  if not cache then
+    return nil
+  end
   local icon = cache.dirty and '●' or '✓'
   local suffix = ''
   local a, b = cache.ahead, cache.behind

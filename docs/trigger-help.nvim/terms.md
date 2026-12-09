@@ -1,6 +1,6 @@
 # terms.nvim 终端
 
-终端内部快捷键可在 `lua/plugins/terms.lua` 的 `opts.keys` 中配置：`n` 为 Normal 模式，`t` 为终端输入模式。`n.hide/next/prev` 和 `t.hide/normal` 支持单个按键、按键列表或 `false`（禁用）；未指定的操作保留默认键。下表为默认绑定。
+所有终端快捷键配置在 `lua/plugins/custom/keymaps/terms.lua`：`opts.keys.n` 为 Normal 模式，`opts.keys.t` 为终端输入模式。`hide/next/prev/scroll_up/scroll_down` 和 `t.hide/normal` 支持单个按键、按键列表或 `false`（禁用）；未指定的操作保留插件默认键。`setup(wk)` 注册 Leader 快捷键，下表为本仓库绑定。
 
 每个项目分别管理终端。Git 根目录作为项目边界；非 Git 目录使用当前工作目录。
 新建终端从当前工作目录启动。隐藏、切换后保留进程、目录及输出。
@@ -13,9 +13,10 @@
 | `<leader>tl` | 终端 Picker |
 | `<leader>tm` | 普通模式终端管理器 |
 | `tn` / `tp`（仅终端 Normal 模式） | 下一个／上一个终端 |
-| `Esc` | 隐藏整组窗口，进程继续运行 |
-| `Ctrl-Q` | 终端输入切换到 Normal 模式 |
+| `Ctrl-H`（两种模式） | 隐藏终端，进程继续运行 |
+| `jk`（终端输入模式） | 切换到 Normal 模式 |
 | `q`（终端 Normal 模式） | 隐藏终端 |
+| `Ctrl-U` / `Ctrl-D`（终端 Normal 模式） | 向上／向下滚动输出 |
 
 打开、新建及切换终端后默认处于 Normal 模式，按 `i` 开始输入命令。
 Leader 在 Normal 模式使用，不拦截命令中的空格。
@@ -43,5 +44,5 @@ Shell 自行退出后保留输出，不自动重启。
 `backdrop.enabled` 控制遮罩，`blend` 为透明度（0 不透明，100 透明）。
 Shell 默认按操作系统检测，允许通过 `shell = { 'pwsh.exe', '-NoLogo' }` 覆盖。
 
-`manager.keys` 配置管理器按键，`picker_keys` 配置 Snacks Picker 的操作键；支持按键、列表或 `false`。管理器提示随配置更新，重新打开界面应用新绑定。
+`terms.lua` 的 `opts.manager.keys` 配置管理器按键，`opts.picker_keys` 配置 Snacks Picker 的操作键；支持按键、列表或 `false`。管理器提示随配置更新，重新打开界面应用新绑定。
 `:checkhealth terms` 检查 shell、NUI、Picker 和配置。
