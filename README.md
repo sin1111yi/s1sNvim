@@ -61,6 +61,7 @@ Leader is `<Space>`. Groups:
 | `<leader>x` | trouble: quickfix / loclist; trigger-help (`<leader>xh`); diagnostics |
 | `<leader>u` | undo tree |
 | `<leader>gd` | review all working tree changes against `HEAD` (Diffview) |
+| `<leader>gq` | close Diffview |
 | `<leader>t` | project terminals (terms.nvim) |
 | surround | `(` + 5-piece surround set; `g` prefix reserved (never which-key) |
 | `<leader>bn` / `<leader>bp` | next / previous buffer |
@@ -73,7 +74,7 @@ Editor mappings live in `lua/config/keymaps.lua`. Plugin mappings live in `lua/p
 
 Lua formatting follows `.stylua.toml`: two spaces, single quotes where possible, and a 120-column limit. `.editorconfig` applies matching Lua indentation. Use `stylua --check init.lua lua` to check formatting and `stylua init.lua lua` to apply it. LuaLS includes installed plugin API definitions when analyzing this configuration.
 
-`<leader>gd` opens Diffview's repository-wide comparison against `HEAD`, including staged, unstaged, and untracked files. Use `:DiffviewClose` to leave the review tab. Gitsigns continues to show inline changes in the current buffer.
+`<leader>gd` opens Diffview's repository-wide comparison against `HEAD`, including staged, unstaged, and untracked files. Use `<leader>gq` or `:DiffviewClose` to leave the review tab. Gitsigns continues to show inline changes in the current buffer.
 
 ## Project terminals / 项目终端
 
