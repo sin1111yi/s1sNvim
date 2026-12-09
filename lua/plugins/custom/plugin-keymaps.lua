@@ -28,7 +28,7 @@ wk.add({
 })
 
 --------------------------------------------------------------------
--- Buffer group: <leader>b (+ Tab cycles buffers)
+-- Buffer group: <leader>b (n/p mirror next/previous; Tab also cycles)
 --------------------------------------------------------------------
 vim.keymap.set('n', '<Tab>', '<cmd>BufferLineCycleNext<CR>', { desc = 'Next buffer' })
 vim.keymap.set('n', '<S-Tab>', '<cmd>BufferLineCyclePrev<CR>', { desc = 'Previous buffer' })
@@ -38,11 +38,11 @@ vim.keymap.set('n', '<S-Tab>', '<cmd>BufferLineCyclePrev<CR>', { desc = 'Previou
 
 wk.add({
   { '<leader>b', group = 'buffer' },
-  { '<leader>bd', function() require('snacks.bufdelete').delete() end, desc = 'Delete buffer' },
+  { '<leader>bc', function() require('snacks.bufdelete').delete() end, desc = 'Close buffer' },
   { '<leader>bn', '<cmd>bnext<CR>', desc = 'Next buffer' },
   { '<leader>bp', '<cmd>bprevious<CR>', desc = 'Previous buffer' },
   { '<leader>bo', '<cmd>BufferLineCloseOthers<CR>', desc = 'Close other buffers' },
-  { '<leader>bl', require('plugins.custom.snacks-picker').buffers, desc = 'Buffer picker' },
+  { '<leader>bf', require('plugins.custom.snacks-picker').buffers, desc = 'Buffer picker' },
 })
 
 --------------------------------------------------------------------

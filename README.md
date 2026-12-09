@@ -62,7 +62,10 @@ Leader is `<Space>`. Groups:
 | `<leader>u` | undo tree |
 | `<leader>t` | project terminals (terms.nvim) |
 | surround | `(` + 5-piece surround set; `g` prefix reserved (never which-key) |
-| Tab / S-Tab | alternate buffer / next buffer |
+| `<leader>bn` / `<leader>bp` | next / previous buffer |
+| `<leader>bc` | close current buffer (mirrors window `<leader>wc`) |
+| `<leader>bf` | buffer picker |
+| Tab / S-Tab | next / previous buffer |
 | `q` (edit window) | close current BUFFER (window stays, shows next / No Name) |
 
 Non-Leader mappings live in `lua/config/keymaps.lua`; Leader groups in `lua/plugins/custom/plugin-keymaps.lua`.
