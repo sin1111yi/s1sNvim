@@ -7,6 +7,9 @@ local opt = vim.opt
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
+-- Vivado constraints use Tcl syntax and share its editor tooling.
+vim.filetype.add({ extension = { xdc = 'tcl' } })
+
 -- Line numbers
 opt.number = true -- absolute for current line
 opt.relativenumber = true -- relative elsewhere

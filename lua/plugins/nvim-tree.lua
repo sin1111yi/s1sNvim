@@ -8,6 +8,8 @@ return {
     vim.g.loaded_netrw = 1
     vim.g.loaded_netrwPlugin = 1
 
+    local watcher_ignore_dirs = require('config.nvim-tree').watcher_ignore_dirs
+
     require('nvim-tree').setup({
       view = { width = 30 },
       -- Don't hijack the startup buffer: the tree opens in its own left
@@ -20,6 +22,16 @@ return {
       },
       filters = {
         dotfiles = false, -- show hidden files
+      },
+      filesystem_watchers = {
+        ignore_dirs = function(path)
+          for name in path:gmatch('[^/\\]+') do
+            if vim.tbl_contains(watcher_ignore_dirs, name) then
+              return true
+            end
+          end
+          return false
+        end,
       },
       on_attach = require('plugins.custom.keymaps.nvim_tree').on_attach,
     })

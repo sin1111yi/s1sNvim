@@ -76,6 +76,38 @@ Lua formatting follows `.stylua.toml`: two spaces, single quotes where possible,
 
 `<leader>gd` opens Diffview's repository-wide comparison against `HEAD`, including staged, unstaged, and untracked files. Use `<leader>gq` or `:DiffviewClose` to leave the review tab. Gitsigns continues to show inline changes in the current buffer.
 
+## Verilog / SystemVerilog
+
+Mason automatically installs `verible`, which supplies both `verible-verilog-ls`
+and `verible-verilog-format`. Open `.v`/`.vh` (Verilog) or `.sv`/`.svh`
+(SystemVerilog) files to attach the language server. Existing LSP mappings apply;
+use `<leader>cf` to format through conform.nvim. Formatting also runs on save.
+Inspect `:checkhealth vim.lsp` and `:ConformInfo` if either tool is unavailable.
+
+For projects spanning multiple source files, place a `verible.filelist` at the
+project root with one source path per line. Verible supplies syntax/style
+diagnostics; use your HDL compiler or simulator for full semantic validation.
+HDL Checker is excluded from Mason's automatic LSP activation to avoid running
+both servers for the same files.
+
+### Vivado XDC / Tcl
+
+`.xdc` files are detected as Tcl. Mason installs `tclint` via its `tclsp`
+server entry; the package supplies the language server and `tclfmt` formatter.
+Tcl and SDC buffers use `tclfmt` through `<leader>cf` and on save. These tools
+provide Tcl diagnostics and formatting, not Vivado-specific command completion
+or validation of timing constraints and device pins; check those in Vivado.
+Project-specific Tcl rules belong in `tclint.toml` or `.tclint`.
+
+Configure nvim-tree's watcher exclusions in `lua/config/nvim-tree.lua` using
+`watcher_ignore_dirs`. Add literal directory names, such as `.Xil` or `build`;
+each entry matches that directory and its descendants at any depth, on Windows
+and Unix. Defaults cover build output, dependency directories, tool caches,
+Python environments, and Vivado's `.Xil`/`ip_user_files` directories. These
+directories remain visible; use `:NvimTreeRefresh` to refresh their contents
+manually. This list only controls filesystem watching, not tree visibility
+or Git ignores.
+
 ## Project terminals / 项目终端
 
 `terms.nvim` is installed from `sin1111yi/terms.nvim` through lazy.nvim;

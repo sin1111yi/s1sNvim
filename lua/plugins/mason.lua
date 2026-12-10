@@ -14,8 +14,8 @@ return {
     'williamboman/mason-lspconfig.nvim',
     config = function()
       require('mason-lspconfig').setup({
-        ensure_installed = { 'rust_analyzer', 'lua_ls', 'clangd', 'taplo' },
-        automatic_installation = true,
+        ensure_installed = { 'rust_analyzer', 'lua_ls', 'clangd', 'taplo', 'verible', 'tclsp' },
+        automatic_enable = { exclude = { 'hdl_checker' } },
       })
     end,
   },

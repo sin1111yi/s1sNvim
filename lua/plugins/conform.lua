@@ -16,6 +16,10 @@ return {
         cpp = { 'clang-format' },
         sh = { 'shfmt' },
         toml = { 'taplo' },
+        verilog = { 'verible' },
+        systemverilog = { 'verible' },
+        tcl = { 'tclfmt' },
+        sdc = { 'tclfmt' },
       },
       format_on_save = {
         timeout_ms = 500,

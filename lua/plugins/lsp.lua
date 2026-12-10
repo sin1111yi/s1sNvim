@@ -89,6 +89,20 @@ return {
     })
     vim.lsp.enable('clangd')
 
+    -- Verilog/SystemVerilog: Mason's verible package includes the LSP and formatter.
+    vim.lsp.config('verible', {
+      cmd = { 'verible-verilog-ls', '--rules=-no-tabs,-no-trailing-spaces' },
+    })
+    vim.lsp.enable('verible')
+
+    -- Tcl and Vivado XDC constraints (tclint also supplies tclfmt).
+    vim.lsp.config('tclsp', {
+      init_options = {
+        globalSettings = { configPath = vim.fn.stdpath('config') .. '/tclint.toml' },
+      },
+    })
+    vim.lsp.enable('tclsp')
+
     -- Diagnostic display
     vim.diagnostic.config({
       virtual_text = true,
